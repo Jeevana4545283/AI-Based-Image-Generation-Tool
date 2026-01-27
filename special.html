@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>{{ style|capitalize }} - Coming Soon</title>
+  <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet" />
+</head>
+<body class="d-flex justify-content-center align-items-center" style="height:100vh;">
+  <div class="text-center">
+    <h1>{{ style|capitalize }} Style</h1>
+    <p>This feature is coming soon. Stay tuned!</p>
+    <a href="{{ url_for('aimode') }}" class="btn btn-primary mt-3">Back to AI Mode</a>
+  </div>
+</body>
+</html>

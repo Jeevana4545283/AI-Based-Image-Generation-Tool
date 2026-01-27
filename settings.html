@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #fff;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Background container */
+        #bg-images {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 40px;
+            box-sizing: border-box;
+            pointer-events: none;
+            z-index: 0;
+            overflow: visible;
+        }
+        .bg-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            will-change: transform;
+            user-select: none;
+            overflow: visible;
+            perspective: 1000;
+        }
+        /* Start with movement paused, we will control animation with JS */
+        .bg-column.left {
+            align-items: flex-start;
+        }
+        .bg-column.right {
+            align-items: flex-end;
+        }
+        .bg-img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 18px;
+            opacity: 1 !important;
+            filter: none !important;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+            background: #fff;
+            pointer-events: none;
+            user-select: none;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transition: none;
+        }
+
+        /* Animations definition */
+        @keyframes moveDownLinear {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(100%); }
+        }
+        @keyframes moveUpLinear {
+            from { transform: translateY(100%); }
+            to { transform: translateY(-100%); }
+        }
+
+        /* Profile card styles */
+        .profile-card {
+            background: rgba(255,255,255,0.18);
+            backdrop-filter: blur(18px);
+            border-radius: 20px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+            padding: 40px 32px;
+            width: 600px;
+            color: #333;
+            z-index: 10;
+            position: relative;
+        }
+        .profile-avatar {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #fff;
+            font-weight: 700;
+            font-size: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            border: 3px solid rgba(255,255,255,0.52);
+        }
+        .profile-title {
+            text-align: center;
+            font-weight: 700;
+            color: #2575fc;
+            margin-bottom: 22px;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #2575fc;
+        }
+        .btn-save {
+            background: linear-gradient(90deg, #43cea2, #2575fc);
+            color: #fff;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 32px;
+            transition: 0.3s;
+            cursor: pointer;
+            display: block;
+            margin: 25px auto 0 auto;
+        }
+        .btn-save:hover {
+            background: linear-gradient(90deg, #2575fc, #43cea2);
+            color: #fff;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- Background images -->
+    <div id="bg-images" aria-hidden="true">
+        <div class="bg-column left" id="left-column" aria-label="Ghibli and Cartoon images column">
+            <img src="{{ url_for('static', filename='images/ghibli1.jpg') }}" class="bg-img ghibli" alt="Ghibli Style 1">
+            <img src="{{ url_for('static', filename='images/ghibli2.jpg') }}" class="bg-img ghibli" alt="Ghibli Style 2">
+            <img src="{{ url_for('static', filename='images/ghibli3.jpg') }}" class="bg-img ghibli" alt="Ghibli Style 3">
+            <img src="{{ url_for('static', filename='images/ghibli4.jpg') }}" class="bg-img ghibli" alt="Ghibli Style 4">
+            <img src="{{ url_for('static', filename='images/ghibli5.jpg') }}" class="bg-img ghibli" alt="Ghibli Style 5">
+            <img src="{{ url_for('static', filename='images/ghibli6.jpg') }}" class="bg-img ghibli" alt="Ghibli Style 6">
+            <img src="{{ url_for('static', filename='images/ghibli7.jpg') }}" class="bg-img ghibli" alt="Ghibli Style 7">
+            <img src="{{ url_for('static', filename='images/ghibli8.jpg') }}" class="bg-img ghibli" alt="Ghibli Style 8">
+            <img src="{{ url_for('static', filename='images/ghibli9.jpg') }}" class="bg-img ghibli" alt="Ghibli Style 9">
+            <img src="{{ url_for('static', filename='images/ghibli10.jpg') }}" class="bg-img ghibli" alt="Ghibli Style 10">
+            <img src="{{ url_for('static', filename='images/cartoon1.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 1">
+            <img src="{{ url_for('static', filename='images/cartoon2.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 2">
+            <img src="{{ url_for('static', filename='images/cartoon3.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 3">
+            <img src="{{ url_for('static', filename='images/csrtoon3.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 4">
+            <img src="{{ url_for('static', filename='images/cartoon8.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 5">
+            <img src="{{ url_for('static', filename='images/cartoon9.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 6">
+            <img src="{{ url_for('static', filename='images/cartoon10.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 7">
+            <img src="{{ url_for('static', filename='images/cartoon7.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 8">
+            <img src="{{ url_for('static', filename='images/cartoon4.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 9">
+            <img src="{{ url_for('static', filename='images/cartoon5.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 10">
+            <img src="{{ url_for('static', filename='images/cartoon6.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 11">
+            <img src="{{ url_for('static', filename='images/cartoon11.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 12">
+            <img src="{{ url_for('static', filename='images/cartoon12.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 13">
+            <img src="{{ url_for('static', filename='images/cartoon13.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 14">
+            <img src="{{ url_for('static', filename='images/cartoon14.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 15">
+            <img src="{{ url_for('static', filename='images/cartoon15.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 16">
+            <img src="{{ url_for('static', filename='images/cartoon16.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 17">
+            <img src="{{ url_for('static', filename='images/cartoon17.jpg') }}" class="bg-img cartoon" alt="Cartoon Style 18">
+        </div>
+        <div class="bg-column right" id="right-column" aria-label="Anime and Sketch images column">
+            <img src="{{ url_for('static', filename='images/animie1.jpg') }}" class="bg-img anime" alt="Anime Style 1">
+            <img src="{{ url_for('static', filename='images/animie2.jpg') }}" class="bg-img anime" alt="Anime Style 2">
+            <img src="{{ url_for('static', filename='images/animie3.jpg') }}" class="bg-img anime" alt="Anime Style 3">
+            <img src="{{ url_for('static', filename='images/animie4.jpg') }}" class="bg-img anime" alt="Anime Style 4">
+            <img src="{{ url_for('static', filename='images/animie5.jpg') }}" class="bg-img anime" alt="Anime Style 5">
+            <img src="{{ url_for('static', filename='images/animie6.jpg') }}" class="bg-img anime" alt="Anime Style 6">
+            <img src="{{ url_for('static', filename='images/animie7.jpg') }}" class="bg-img anime" alt="Anime Style 7">
+            <img src="{{ url_for('static', filename='images/sketch1.jpg') }}" class="bg-img sketch" alt="Sketch Style 1">
+            <img src="{{ url_for('static', filename='images/sketch2.jpg') }}" class="bg-img sketch" alt="Sketch Style 2">
+            <img src="{{ url_for('static', filename='images/sketch3.jpg') }}" class="bg-img sketch" alt="Sketch Style 3">
+            <img src="{{ url_for('static', filename='images/sketch4.jpg') }}" class="bg-img sketch" alt="Sketch Style 4">
+            <img src="{{ url_for('static', filename='images/sketch5.jpg') }}" class="bg-img sketch" alt="Sketch Style 5">
+            <img src="{{ url_for('static', filename='images/sketch6.jpg') }}" class="bg-img sketch" alt="Sketch Style 6">
+            <img src="{{ url_for('static', filename='images/sketch7.jpg') }}" class="bg-img sketch" alt="Sketch Style 7">
+            <img src="{{ url_for('static', filename='images/sketch8.jpg') }}" class="bg-img sketch" alt="Sketch Style 8">
+            <img src="{{ url_for('static', filename='images/sketch9.jpg') }}" class="bg-img sketch" alt="Sketch Style 9">
+            <img src="{{ url_for('static', filename='images/sketch10.jpg') }}" class="bg-img sketch" alt="Sketch Style 10">
+            <img src="{{ url_for('static', filename='images/sketch11.jpg') }}" class="bg-img sketch" alt="Sketch Style 11">
+        </div>
+    </div>
+
+    <!-- Profile Card -->
+    <div class="profile-card">
+        <div class="profile-avatar" title="Profile">{{ initials }}</div>
+        <div class="profile-title">Your Profile</div>
+        <form method="POST" autocomplete="off">
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input name="username" id="username" type="text" class="form-control" required value="{{ username }}">
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input name="email" id="email" type="email" class="form-control" required value="{{ email }}">
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password <small>(enter to change)</small></label>
+                <input name="password" id="password" type="password" class="form-control" autocomplete="new-password">
+            </div>
+            <div class="mb-3">
+                <label for="address" class="form-label">Address</label>
+                <textarea name="address" id="address" class="form-control" rows="3">{{ address }}</textarea>
+            </div>
+            <button type="submit" class="btn-save">Save Changes</button>
+        </form>
+    </div>
+
+             <!-- Chatbot toggle button -->
+<div id="chatbotToggle" title="Help & Support" style="
+  position: fixed;
+  bottom: 24px;
+  right: 200px;
+  width: 56px;
+  height: 56px;
+  background: #fafcfeff;
+  border-radius: 50%;
+  box-shadow: 0 6px 18px rgb(32 128 255 / 0.6);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+">
+ <img src="{{ url_for('static', filename='icons/image-gallery1.png') }}" 
+     alt="Chat icon" 
+     style="width:28px; height:28px;" />
+
+</div>
+
+<!-- Chatbot widget -->
+<div id="chatbot" style="
+  position: fixed;
+  bottom: 90px;
+  right: 24px;
+  width: 320px;
+  max-height: 400px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.2);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+  z-index: 9999;
+">
+  <div style="background:#2080ff; color:#fff; font-weight:600; font-size:1.2rem; padding: 12px 16px;">
+    Quick Help
+    <button id="chatbotClose" style="
+      background: transparent;
+      border: none;
+      float: right;
+      font-size: 20px;
+      color: #fff;
+      cursor: pointer;
+    ">&times;</button>
+  </div>
+  <div id="chatbotMessages" style="
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #222;
+  "></div>
+  <div style="padding: 10px 16px; border-top: 1px solid #eee;">
+    <input id="chatbotInput" type="text" placeholder="Ask a question..." autocomplete="off" style="
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    " />
+  </div>
+
+      <script>
+  (function() {
+    const toggleBtn = document.getElementById('chatbotToggle');
+    const chatbot = document.getElementById('chatbot');
+    const closeBtn = document.getElementById('chatbotClose');
+    const input = document.getElementById('chatbotInput');
+    const messages = document.getElementById('chatbotMessages');
+
+    // Expanded predefined keyword-response pairs
+    const responses = {
+      hi: [
+        "Hi there! I'm here to assist you.",
+        "Feel free to ask me any questions.",
+        "How can I help you today?"
+      ],
+      hello: [
+        "Hello! How can I support you?",
+        "Ask me anything about the platform!",
+        "Ready to help with your queries."
+      ],
+      ui: [
+        "Our UI is sleek, modern, and responsive.",
+        "You can customize themes in the settings.",
+        "Navigation is straightforward and intuitive."
+      ],
+      price: [
+        "We have Starter, Standard, and Unlimited plans.",
+        "Upgrade anytime to unlock more features.",
+        "Pricing details are available on the pricing page."
+      ],
+      subscription: [
+        "Subscriptions allow you to increase your usage limits.",
+        "Check your current plan under your profile.",
+        "Upgrading gives you more conversions and features."
+      ],
+      convert: [
+        "Upload your images and select a style to convert.",
+        "Free users get limited conversions per day.",
+        "For unlimited conversions, consider upgrading."
+      ],
+      support: [
+        "You can reach out to our support anytime.",
+        "Check the FAQs section for common questions.",
+        "We offer email and live chat support."
+      ],
+      upgrade: [
+        "Upgrading your plan unlocks more conversions.",
+        "Head over to the pricing page to see options.",
+        "Contact support if you have specific upgrade questions."
+      ],
+      features: [
+        "Our platform supports various artistic styles like Ghibli, Cartoon, and Sketch.",
+        "Use the dashboard to monitor your usage and stats.",
+        "Try out the AI-powered live camera feature for fun!"
+      ],
+      signout: [
+        "Click the logout button on the top right to sign out.",
+        "Remember to save your work before logging out.",
+        "Contact support if you face any logout issues."
+      ],
+      help: [
+        "I can help with questions on UI, pricing, conversions, and more.",
+        "Ask me about the available art styles.",
+        "Need info on your plan? Just ask!",
+        
+      ],
+      thanks: [
+        "You're welcome! Glad to help.",
+        "Feel free to ask any other questions.",
+        "Happy to assist you anytime!"
+      ],
+      thank: [
+        "You're most welcome!",
+        "Always here if you need anything else.",
+        "Enjoy using Toonify!"
+      ],
+      default: [
+        "Sorry, I didn't catch that. Could you rephrase?",
+        "Try asking about UI, pricing, conversions, or support.",
+        "I'm here to help you with common questions.",
+        "Im still in training phase......"
+      ]
+    };
+
+    function addMessage(sender, text) {
+      const div = document.createElement('div');
+      div.style.marginBottom = '10px';
+      div.style.fontSize = '14px';
+      if (sender === 'bot') {
+        div.style.color = '#2080ff';
+        div.style.fontWeight = '600';
+        div.style.textAlign = 'left';
+      } else {
+        div.style.color = '#222';
+        div.style.textAlign = 'right';
+        div.style.fontWeight = '700';
+      }
+      div.textContent = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function predictResponse(inputText) {
+      inputText = inputText.toLowerCase();
+      for (const keyword in responses) {
+        if (keyword !== 'default' && inputText.includes(keyword)) {
+          return responses[keyword];
+        }
+      }
+      return responses['default'];
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      chatbot.style.display = 'flex';
+      input.focus();
+      toggleBtn.style.display = 'none';
+    });
+
+    closeBtn.addEventListener('click', () => {
+      chatbot.style.display = 'none';
+      toggleBtn.style.display = 'flex';
+      messages.innerHTML = '';
+    });
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && input.value.trim()) {
+        const userMessage = input.value.trim();
+        addMessage('user', userMessage);
+        input.value = '';
+
+        const botReplies = predictResponse(userMessage);
+        let i = 0;
+
+        const interval = setInterval(() => {
+          if (i >= botReplies.length) {
+            clearInterval(interval);
+            return;
+          }
+          addMessage('bot', botReplies[i]);
+          i++;
+        }, 700);
+      }
+    });
+  })();
+</script>
+
+<script>
+  // Circular flow logic: vertical movement plus smooth swap between sides
+  const leftColumn = document.getElementById('left-column');
+  const rightColumn = document.getElementById('right-column');
+
+  // Start initial animations
+  function startAnimation() {
+    leftColumn.style.animation = 'moveDownLinear 18s linear forwards';
+    rightColumn.style.animation = 'moveUpLinear 18s linear forwards';
+  }
+
+  // Swap columns in the DOM and restart animations
+  function swapColumns() {
+    const parent = leftColumn.parentNode;
+    parent.insertBefore(rightColumn, leftColumn);
+  }
+
+  leftColumn.addEventListener('animationend', () => {
+    swapColumns();
+    // Reset animations after short delay for seamless loop
+    setTimeout(() => {
+      leftColumn.style.animation = 'none';
+      rightColumn.style.animation = 'none';
+      void leftColumn.offsetWidth; // Trigger reflow
+      void rightColumn.offsetWidth;
+      startAnimation();
+    }, 50);
+  });
+
+  rightColumn.addEventListener('animationend', () => {
+    // No op needed, handled by leftColumn's animationend for swap
+  });
+
+  startAnimation();
+</script>
+</body>
+</html>

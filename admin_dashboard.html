@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Toonify Admin Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f6f9fc 0%, #dde5f5 100%);
+      color: #232d40;
+      min-height: 100vh;
+      margin: 0;
+      padding-top: 86px;
+    }
+    .navbar {
+      background: rgba(255,255,255,0.93);
+      -webkit-backdrop-filter: blur(13px);
+      backdrop-filter: blur(13px);
+      border-bottom: 1px solid #e7eaf6;
+      font-weight: 600;
+      box-shadow: 0 2px 16px 0 rgba(22,58,115,.07);
+    }
+    .navbar .nav-link, .navbar .navbar-brand {
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      font-size: 1.09rem;
+      color: #24305e !important;
+      text-transform: uppercase;
+      margin-right: 15px;
+    }
+    .navbar .nav-link.active, .navbar .nav-link:hover { color: #0087ff !important; }
+    .hero {
+      background: linear-gradient(120deg, #ffffffd1 75%, #cfeafe 100%);
+      border-radius: 24px;
+      box-shadow: 0 8px 56px rgba(43,82,124, 0.08), 0 2px 13px rgba(0,0,0,0.09);
+      padding: 36px 26px;
+      margin: 12px 0 28px 0;
+      text-align: center;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(228px, 1fr));
+      gap: 2rem 2rem;
+      margin-bottom: 3.2rem;
+    }
+    .stat-tile {
+      background: rgba(255,255,255,0.84);
+      border-radius: 22px;
+      box-shadow: 0 2px 18px #2080ff0e;
+      text-align: center;
+      padding: 40px 12px 23px 12px;
+      border: 2px solid #e6f3ff;
+      min-height: 158px;
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.21s;
+    }
+    .stat-tile:hover { box-shadow: 0 7px 63px #2080ff3b; }
+    .stat-icon {
+      font-size: 2.8rem;
+      background: linear-gradient(120deg, #96f7ff 0%, #3bb3f5 100%);
+      border-radius: 13px;
+      color: #2080ff;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .stat-tile h3 {
+      font-size: 2.35rem;
+      font-weight: 900;
+      margin-bottom: 3px;
+      color: #186fd7;
+      letter-spacing: -1.2px;
+    }
+    .stat-tile p {
+      margin: 0;
+      font-size: 1.14rem;
+      color: #41668d;
+      font-weight: 700;
+      opacity: 0.92;
+      letter-spacing: 0.6px;
+    }
+    .kpi-badges {
+      display: flex;
+      gap: 0.7rem;
+      justify-content: center;
+      margin-bottom: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .kpi-badges .badge {
+      font-size: 1.05rem;
+      padding: 0.8em 1.2em;
+      border-radius: 16px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      box-shadow: 0 1px 4px rgba(67,206,162,.085);
+    }
+    /* PLAN CARDS */
+    .plans-container {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2.2rem;
+    }
+    .plan-card {
+      flex: 1 1 260px;
+      background: #fff;
+      border-radius: 17px;
+      box-shadow: 0 4px 28px #2080ff18;
+      padding: 2.2rem 16px 1.2rem 16px;
+      text-align: center;
+      border: 2.5px solid #f0f6ff;
+      margin-bottom: 25px;
+      transition: all 0.17s;
+    }
+    .plan-card.highlight {
+      border: 5px solid #2080ff;
+      box-shadow: 0 0 44px #1b98e0aa, 0 3px 16px #2080ff16;
+      transform: scale(1.05);
+    }
+    .plan-title { font-size: 1.2rem; font-weight: 800; color: #2080ff; }
+    .plan-price { font-size: 2.23rem; font-weight: 800; color: #1b3caf; margin-bottom: 0.5em; }
+    .plan-limit, .plan-subscribers {
+      font-weight: 600;
+      font-size: 1.08rem;
+      margin-bottom: 0.17em;
+      color: #4a6275;
+    }
+    /* TABLES */
+    table {
+      background: #fff;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 2px 16px #2080ff15;
+      margin-bottom: 2.8rem;
+    }
+    table thead {
+      background-color: #1870ea;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    table th, table td {
+      text-align: center;
+      padding: 1em 1.3em;
+      font-size: 1.05rem;
+      vertical-align: middle;
+    }
+    table tbody tr:hover { background-color: #e8f5fe; transition: 0.25s; }
+    /* Sparkline mini-charts in cells */
+    .sparkline {
+      width: 70px !important;
+      height: 34px !important;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    /* Art Style Popularity BADGES & ICONS */
+    .art-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 1.2em;
+      gap: 1em;
+    }
+    .art-badge {
+      display: flex;
+      align-items: center;
+      border-radius: 29px;
+      background: #eaf7ff;
+      color: #2080ff !important;
+      padding: 0.3em 1.1em;
+      font-size: 1em;
+      font-weight: 700;
+      gap: 0.55em;
+      box-shadow: 0 2px 10px #2080ff07;
+      border: 2px solid #c8ecff;
+      transition: .18s;
+    }
+
+    .art-popularity-card h5 {
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: #1d3e8f;
+}
+
+/* Optional: hover glow */
+.art-popularity-card:hover {
+  box-shadow: 0 0 35px rgba(32, 99, 255, 0.45);
+  transition: box-shadow 0.3s ease;
+}
+
+    .art-badge img { width: 23px; margin-right: 3px; }
+    /* CHART SECTION */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2.4rem;
+    }
+    @media (max-width: 1200px) { .charts-row { grid-template-columns: 1fr; } }
+    @media (max-width: 992px) {
+      .plans-container { flex-direction: column; }
+      .charts-row { grid-template-columns: 1fr; }
+    }
+    footer {
+      color: #adc8e1;
+      font-size: 1.1rem;
+      margin-top: 2.7rem;
+      margin-bottom: 1.3rem;
+      text-align: center;
+      font-weight: 500;
+      letter-s
+      pacing: 0.8px;
+    }
+
+
+
+    
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-light fixed-top shadow-sm px-4 py-2">
+    <a class="navbar-brand fw-bold text-primary" href="#">Toonify Admin</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse mt-2 mt-lg-0 justify-content-end" id="navbarContent">
+      <ul class="navbar-nav align-items-center gap-3">
+        <li class="nav-item"><a class="nav-link active" href="#">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="#users-section">Users</a></li>
+        <li class="nav-item"><a class="nav-link" href="#plans-section">Subscriptions</a></li>
+        <li class="nav-item"><a class="nav-link" href="#images-section">Transformations</a></li>
+        <li class="nav-item"><a class="nav-link" href="#analytics-section">Analytics</a></li>
+        <li class="nav-item"><a class="nav-link" href="#settings-section">Settings</a></li>
+        <li class="nav-item">
+          <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger px-3 fw-bold ms-lg-3"><i class="bi bi-box-arrow-right"></i> Logout</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container-lg">
+    <!-- HERO -->
+    <header class="hero mt-3 shadow-sm">
+      <div class="mb-2 kpi-badges">
+        <span class="badge bg-success">🔥 All-Time High: {{ max_day_total }} /day</span>
+        <span class="badge bg-info">🚀 Monthly Growth: +{{ growth_percent }}%</span>
+      </div>
+      <h1 class="display-5 fw-bold text-gradient">Welcome Admin 👋</h1>
+      <p class="lead mx-auto mt-3" style="max-width:650px;">
+        Track platform growth, user engagement, subscription analytics, and all Toonify image transformation trends—powered by world-class analysis.
+      </p>
+    </header>
+
+    <!-- STATS -->
+    <section class="stats-row mb-4">
+      <div class="stat-tile">
+        <span class="stat-icon"><i class="bi bi-people-fill"></i></span>
+        <h3>{{ total_users }}</h3>
+        <p>Total Users</p>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-icon"><i class="bi bi-person-bounding-box"></i></span>
+        <h3>{{ active_users }}</h3>
+        <p>Active (7 days)</p>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-icon"><i class="bi bi-image"></i></span>
+        <h3>{{ total_conversions }}</h3>
+        <p>Images Converted</p>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-icon"><i class="bi bi-currency-rupee"></i></span>
+        <h3>{{ '%.2f' | format(total_revenue) }}</h3>
+        <p>Revenue</p>
+      </div>
+    </section>
+
+    <!-- PLANS -->
+    <section id="plans-section">
+      <h2 class="mb-4 text-center text-primary">Subscription Plans</h2>
+      <div class="plans-container">
+        {% for plan in plans %}
+          <div class="plan-card {% if plan.highlight %}highlight{% endif %}">
+            <div class="plan-title">{{ plan.title }}</div>
+            <div class="plan-price">₹{{ plan.price }}</div>
+            <div class="plan-limit">{{ plan.limit }}</div>
+            <div class="plan-subscribers">Subscribers: {{ plan.active_subscriptions }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ART STYLE POPULARITY BADGES -->
+<div class="art-popularity-card p-3" style="position: relative; border-radius: 20px; background: #fff; box-shadow: 0 4px 18px rgba(32, 99, 255, 0.15); max-width: 400px; margin: auto;">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h5 class="mb-0">Popular Style Showcase</h5>
+    <span class="badge text-bg-primary fw-semibold">Ghibli</span>
+  </div>
+  <div style="width: 100%; height: 220px; overflow: hidden; border-radius: 15px; box-shadow: 0 0 25px rgba(32, 99, 255, 0.3);">
+    <img id="ghibli-slideshow" src="{{ url_for('static', filename='images/ghibli1.jpg') }}" 
+    alt="Ghibli style image slideshow" style="width: 100%; height: 100%; object-fit: cover; transition: opacity 1s ease-in-out;">
+  </div>
+</div>
+
+
+    <!-- RECENT USERS -->
+    <section id="users-section" class="mb-4">
+      <h2 class="text-center mb-4 text-secondary">Last 10 Registered Users</h2>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead>
+            
+            <tr>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Registered</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in recent_users %}
+              <tr>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone or 'N/A' }}</td>
+                <td>{{ user.created_at.strftime('%b %d, %Y') if user.created_at else 'N/A' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ADVANCED TRANSFORMATION ANALYTICS WITH SPARKLINES -->
+    <section id="images-section" class="mb-5">
+      <h2 class="text-center mb-4 text-secondary">Image Transformation Analytics</h2>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-info">
+            <tr>
+              <th>Style</th>
+              <th>Conversions</th>
+              <th>Success Ratio</th>
+              <th>Avg. Time (s)</th>
+              <th>7d Trend</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for style in style_grid %}
+              <tr>
+                <td>
+                  <img src="{{ url_for('static', filename='icons/' + style.icon) }}" style="width:30px;vertical-align:middle;">
+                  <span style="font-weight:700; color:{{ style.color }};">{{ style.name }}</span>
+                </td>
+                <td>{{ style.count }}</td>
+                <td>
+                  <span class="badge bg-success px-2">{{ '{:.1f}'.format(style.success_ratio * 100) }}%</span>
+                </td>
+                <td>
+                  <span class="fw-semibold">{{ '{:.1f}'.format(style.avg_time) }}</span>
+                </td>
+                <td>
+                  <canvas class="sparkline" data-points="{{ style.trend|join(',') }}"></canvas>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TOP USERS TABLE -->
+    <section class="mb-5">
+      <h2 class="text-secondary text-center mb-4">🏅 Top Converting Users</h2>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>#Converted</th>
+              <th>Favorite Style</th>
+              <th>Last Active</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in top_users %}
+            <tr>
+              <td>{{ user.username }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.total_conversions }}</td>
+              <td>{{ user.favorite_style|capitalize }}</td>
+              <td>{{ user.last_active.strftime('%b %d, %Y') if user.last_active else '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CHARTS & ADVANCED ANALYTICS -->
+    <section id="analytics-section" class="charts-row mb-5">
+
+      
+      <div class="card p-4">
+        <h3 class="text-center mb-4">User Registrations (Past 7 Days)</h3>
+        <canvas id="userGrowthChart" aria-label="User Registration Graph" role="img"></canvas>
+      </div>
+  
+
+      <div class="card p-4">
+  <h3 class="text-center mb-4">Art Style Popularity</h3>
+  
+  <!-- Doughnut Chart -->
+  <canvas id="artPopularityChart" aria-label="Art Style Popularity Graph" role="img" class="mb-4"></canvas>
+  
+  <!-- Bar Chart -->
+  <h5 class="text-center mb-3">Usage Comparison</h5>
+  <canvas id="artStyleBarChart" aria-label="Art Style Usage Bar Graph" role="img"></canvas>
+</div>
+
+    </section>
+    <footer>
+      &copy; {{ now.year }} Toonify – AI Transformation Admin
+    </footer>
+  </div>
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const images = [
+      "{{ url_for('static', filename='images/ghibli1.jpg') }}",
+      "{{ url_for('static', filename='images/ghibli2.jpg') }}",
+      "{{ url_for('static', filename='images/ghibli3.jpg') }}",
+      "{{ url_for('static', filename='images/ghibli4.jpg') }}",
+      "{{ url_for('static', filename='images/ghibli5.jpg') }}",
+      "{{ url_for('static', filename='images/ghibli6.jpg') }}"
+    ];
+    let currentIndex = 0;
+    const img = document.getElementById('ghibli-slideshow');
+    if (!img) return;
+
+    setInterval(() => {
+      img.style.opacity = 0;
+      setTimeout(() => {
+        currentIndex = (currentIndex + 1) % images.length;
+        img.src = images[currentIndex];
+        img.style.opacity = 1;
+      }, 700);
+    }, 4000);
+  });
+</script>
+
+  <!-- CHARTS -->
+  <script>
+    // Main charts
+    new Chart(document.getElementById('userGrowthChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: {{ user_growth_dates|tojson }},
+        datasets: [{
+          label: 'New Users',
+          data: {{ user_growth_counts|tojson }},
+          fill: true,
+          backgroundColor: 'rgba(32, 128, 255, 0.14)',
+          borderColor: '#2080ff',
+          pointBackgroundColor: '#fff',
+          pointBorderColor: '#2080ff',
+          tension: 0.38
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: "#1a5ec8" }
+        },
+        scales: {
+          x: { 
+            ticks: { color: "#3e5875", font: { size: 14 } },
+            grid: { display: false }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: "#415d87", font: { size: 14 }, stepSize: 1 },
+            grid: { color: "#e3effd" }
+          }
+        }
+      }
+    });
+    new Chart(document.getElementById('artPopularityChart').getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: {{ popular_styles | map(attribute=0) | list | tojson }},
+        datasets: [{
+          data: {{ popular_styles | map(attribute=1) | list | tojson }},
+          backgroundColor: [
+            '#2080ff', '#28a745', '#ffc107', '#fd7e14', '#6c757d', '#6f42c1', '#17a2b8'
+          ],
+          borderColor: "#fff",
+          borderWidth: 2,
+          hoverOffset: 28
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '67%',
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: { font: { size: 15, weight: "600" }, color: "#226", padding: 30 }
+          }
+        }
+      }
+    });
+
+    // Bar chart - Static Data for Art Styles
+new Chart(document.getElementById('artStyleBarChart').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: ['Ghibli', 'Sketch', 'Cartoon', 'Pencil', 'Watercolor', 'Anime'],
+    datasets: [{
+      label: 'Usage Count',
+      data: [95, 80, 45, 55, 70, 75], // Ghibli highest, Sketch 2nd
+      backgroundColor: [
+        '#2080ff', // Ghibli
+        '#28a745', // Sketch
+        '#ffc107', // Cartoon
+        '#fd7e14', // Pencil
+        '#6f42c1', // Watercolor
+        '#17a2b8'  // Anime
+      ],
+      borderRadius: 12,
+      barThickness: 38
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: "#1a5ec8",
+        titleFont: { size: 15, weight: '600' },
+        bodyFont: { size: 14 }
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color: "#334", font: { size: 14, weight: "600" } },
+        grid: { display: false }
+      },
+      y: {
+        beginAtZero: true,
+        ticks: { color: "#334", font: { size: 14 } },
+        grid: { color: "#e3effd" }
+      }
+    }
+  }
+});
+
+
+    // Sparkline micro-charts per style (for table)
+    document.querySelectorAll('.sparkline').forEach(function(canvas){
+      const points = canvas.dataset.points.split(',').map(Number);
+      new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: { 
+          labels: points.map((_,i)=>i+1),
+          datasets: [{
+            data: points,
+            borderColor:'#2080ff',
+            fill:false,
+            pointRadius:0,
+            borderWidth:2,
+            tension:0.45
+          }]
+        },
+        options: { 
+          plugins:{legend:{display:false}},
+          responsive:false,
+          scales:{ x:{display:false}, y:{display:false} },
+          elements:{ line:{borderJoinStyle:'round'} }
+        }
+      });
+    });
+
+
+    
+  </script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

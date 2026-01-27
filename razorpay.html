@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Razorpay Checkout</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <!-- Inline Styles -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    #payButton {
+      background: #3399cc;
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    #payButton:hover {
+      background: #267ba5;
+    }
+  </style>
+</head>
+<body>
+  <h2>Razorpay Payment Integration</h2>
+  <button id="payButton">Pay ₹500</button>
+
+  <script>
+    document.getElementById("payButton").addEventListener("click", async function () {
+      try {
+        // Create order from backend
+        const response = await fetch("/create_order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount: 50000 }) // amount in paise (500 INR)
+        });
+
+        const order = await response.json();
+
+        // Razorpay options
+        const options = {
+          key: "{{ key_id }}", // passed from Flask template
+          amount: order.amount,
+          currency: order.currency,
+          order_id: order.id,
+          name: "Your Business",
+          description: "Test Transaction",
+          theme: {
+            color: "#3399cc",
+          },
+          handler: async function (response) {
+            // Verify payment on server
+            const verifyResponse = await fetch("/verify_payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(response),
+            });
+
+            const verifyResult = await verifyResponse.json();
+            if (verifyResult.status === "success") {
+              alert("Payment Successful!");
+            } else {
+              alert("Payment Verification Failed!");
+            }
+          }
+        };
+
+        const rzp1 = new Razorpay(options);
+        rzp1.open();
+      } catch (error) {
+        console.error("Error in payment process:", error);
+        alert("Something went wrong!");
+      }
+    });
+  </script>
+</body>
+</html>
