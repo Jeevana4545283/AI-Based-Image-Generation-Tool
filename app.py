@@ -1122,7 +1122,7 @@ def process_image():
                 flash("Anime model unavailable", "danger")
                 return redirect(url_for("aimode"))
             nchw, nhwc, orig_size, _ = preprocess_for_onnx_both(img)
-            out = run_onnx_safe(nchw, nhwc, session, model_input_info, app)
+            out = run_onnx_safe(nchw, nhwc)
             output_img = postprocess_onnx_output(out)
             output_img = cv2.resize(output_img, (orig_size[1], orig_size[0]), interpolation=cv2.INTER_AREA)
             output_img = add_watermark_bgr(output_img)
